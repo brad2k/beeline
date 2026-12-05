@@ -1,7 +1,7 @@
 .image {
-  --image-width: 111px;
+  --image-width: 200px;
 
-  transform: translateX(calc(75vw - var(--image-width)));
+  transform: translateX(calc(80vw - var(--image-width)));
 }
 
 .bar {

@@ -8,7 +8,7 @@ export default function Footer() {
     <footer className={styles.root}>
       <Image
         src={bikeImage}
-        alt="Vector drawing of a road bicycle"
+        alt=""
         className={styles.image}
         width={200}
         height={112}
