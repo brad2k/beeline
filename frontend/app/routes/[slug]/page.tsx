@@ -8,6 +8,7 @@ import StravaEmbed from "./components/StravaEmbed";
 import Badge from "@/app/components/ui/Badge";
 import styles from "./route.module.css";
 import { PortableText } from "@portabletext/react";
+import { Suspense } from "react";
 
 export async function generateStaticParams() {
   const routes = await getRoutes();
@@ -31,31 +32,41 @@ export async function generateMetadata({
   };
 }
 
-export default async function RoutePage({
+export default function RoutePage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  return (
+    <PageWrapper>
+      <Layout as="main" context="wrapper" flow>
+        <Suspense fallback={<p>Loading route…</p>}>
+          <RouteDetails params={params} />
+        </Suspense>
+      </Layout>
+    </PageWrapper>
+  );
+}
+
+async function RouteDetails({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const route = await getRoute(slug);
 
   if (!route) notFound();
 
   return (
-    <PageWrapper>
-      <Layout as="main" context="wrapper" flow>
-        <Heading headingLevel="h1">{route.title}</Heading>
-        <ul className={styles.tags}>
-          <Badge variant="secondary">{route.difficulty}</Badge>
-          {route.tags?.map((t) => (
-            <Badge key={t} variant="outline">
-              {t}
-            </Badge>
-          ))}
-        </ul>
-        <PortableText value={route.description} />
-        <StravaEmbed routeId={route.stravaRouteId} />
-      </Layout>
-    </PageWrapper>
+    <>
+      <Heading headingLevel="h1">{route.title}</Heading>
+      <ul className={styles.tags}>
+        <Badge variant="secondary">{route.difficulty}</Badge>
+        {route.tags?.map((t) => (
+          <Badge key={t} variant="outline">
+            {t}
+          </Badge>
+        ))}
+      </ul>
+      <PortableText value={route.description} />
+      <StravaEmbed routeId={route.stravaRouteId} />
+    </>
   );
 }
